@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Forno Lieve · Menu</title>
+  <meta name="description" content="Il menu di Forno Lieve, pizzeria napoletana a Catania: sfoglialo come un libro e ordina su WhatsApp.">
+  <meta name="theme-color" content="#e7e1d5">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://images.unsplash.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Instrument+Serif:ital@0;1&display=swap">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Icone disegnate una volta sola e riusate con <use href="#..."> -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <symbol id="i-glutine" viewBox="0 0 24 24"><path d="M12 22V5"/><path d="M12 10c-2.6 0-4-1.5-4-4 2.6 0 4 1.5 4 4zM12 10c2.6 0 4-1.5 4-4-2.6 0-4 1.5-4 4zM12 15.5c-2.6 0-4-1.5-4-4 2.6 0 4 1.5 4 4zM12 15.5c2.6 0 4-1.5 4-4-2.6 0-4 1.5-4 4zM12 5c-.8-1-.8-2 0-3 .8 1 .8 2 0 3z"/></symbol>
+      <symbol id="i-lattosio" viewBox="0 0 24 24"><path d="M9 2.5h6M10 2.5v3.2L8 9v11.5h8V9l-2-3.3V2.5M8 13h8"/></symbol>
+      <symbol id="i-uova" viewBox="0 0 24 24"><path d="M12 3c-3.4 0-6 6-6 10.2a6 6 0 0 0 12 0C18 9 15.4 3 12 3z"/></symbol>
+      <symbol id="i-frutta-guscio" viewBox="0 0 24 24"><path d="M5.5 10.5h13M6.5 10.5c0-3 2.4-5 5.5-5s5.5 2 5.5 5M12 5.5V3M7 10.5c.4 5 2.6 8.6 5 10 2.4-1.4 4.6-5 5-10"/></symbol>
+      <symbol id="i-vegetariana" viewBox="0 0 24 24"><path d="M5 20c0-9 5.5-15 15-15 0 10-6 15-14 15M5 20l8.5-8.5"/></symbol>
+      <symbol id="i-piccante" viewBox="0 0 24 24"><path d="M7.5 20.5c6.5 0 11.5-5 11.5-11.3 0-1.2-1-1.8-2-1-1.6 4.2-5.4 7.7-10 8.6-1.6.3-1.6 3.7.5 3.7zM17.5 8c.2-2 1.2-3.3 3-4"/></symbol>
+      <symbol id="i-piu" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+      <symbol id="i-meno" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+      <symbol id="i-chiudi" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+      <symbol id="i-avanti" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
+      <symbol id="i-indietro" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+      <symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 19.5l1.3-3.9A8 8 0 1 1 8.6 19L4 19.5z"/><path d="M9.2 9.3c.3 2.4 2.1 4.3 4.6 5l1-1.1 1.7.8-.4 1.6c-3.9.2-7.7-3.3-7.9-7.2l1.6-.5.9 1.6-1.5.8z" class="fill"/></symbol>
+      <symbol id="i-forno" viewBox="0 0 24 24"><path d="M4 19v-6a8 8 0 0 1 16 0v6M2.5 19h19M10 19v-2.5a2 2 0 0 1 4 0V19M12 7.5c-1-1-1-2.2 0-3.5 1 1.3 1 2.5 0 3.5z"/></symbol>
+    </defs>
+  </svg>
+
+  <main class="stage" id="stage">
+    <h1 class="sr-only">Forno Lieve, menu della pizzeria</h1>
+
+    <!-- Il libro: le pagine vengono create da script.js leggendo pizze.js -->
+    <div class="book" id="book" role="region" aria-roledescription="libro" aria-label="Menu sfogliabile"></div>
+
+    <nav class="controls" aria-label="Sfoglia il menu">
+      <button type="button" class="round-btn" id="prev" aria-label="Pagina precedente">
+        <svg class="icon"><use href="#i-indietro"/></svg>
+      </button>
+      <button type="button" class="text-btn" id="to-index">Indice</button>
+      <p class="page-label" id="page-label">Copertina</p>
+      <button type="button" class="round-btn" id="next" aria-label="Pagina successiva">
+        <svg class="icon"><use href="#i-avanti"/></svg>
+      </button>
+    </nav>
+  </main>
+
+  <!-- Pulsante fisso dell'ordine -->
+  <button type="button" class="fab" id="open-order" aria-haspopup="dialog">
+    <svg class="icon"><use href="#i-chat"/></svg>
+    <span class="fab-text">Ordina su WhatsApp</span>
+    <span class="badge" id="badge" hidden>0</span>
+  </button>
+
+  <!-- Pannello dell'ordine: <dialog> nativo, si chiude con Esc o cliccando fuori -->
+  <dialog class="sheet order" id="order" closedby="any" aria-labelledby="order-title">
+    <div class="order-head">
+      <h1 id="order-title">Il tuo ordine</h1>
+      <form method="dialog">
+        <button class="round-btn small" id="order-close" aria-label="Chiudi">
+          <svg class="icon"><use href="#i-chiudi"/></svg>
+        </button>
+      </form>
+    </div>
+
+    <p class="order-empty" id="order-empty">
+      Il tuo ordine è vuoto. Sfoglia il menu e premi
+      <span class="inline-plus" aria-hidden="true">+</span> accanto a ciò che ti va.
+    </p>
+    <ul class="order-list" id="order-list"></ul>
+
+    <div class="order-total" id="order-total-row">
+      <span>Totale</span>
+      <strong id="order-total">0,00 €</strong>
+    </div>
+
+    <label class="order-label" for="order-notes">Note per la cucina <span>(facoltative)</span></label>
+    <textarea id="order-notes" rows="2" placeholder="Es. senza cipolla, ritiro alle 20:30"></textarea>
+
+    <a class="wa-btn" id="order-send" target="_blank" rel="noopener">
+      <svg class="icon"><use href="#i-chat"/></svg>
+      <span id="order-send-text">Invia su WhatsApp</span>
+    </a>
+    <p class="order-hint">Si apre WhatsApp con il messaggio già scritto: controllalo e premi invia.</p>
+  </dialog>
+
+  <!-- Pannello "Personalizza": togliere, raddoppiare o aggiungere ingredienti -->
+  <dialog class="sheet custom" id="custom" closedby="any" aria-labelledby="custom-title">
+    <div class="order-head">
+      <div>
+        <p class="eyebrow">Personalizza</p>
+        <h1 id="custom-title">Pizza</h1>
+      </div>
+      <form method="dialog">
+        <button class="round-btn small" aria-label="Chiudi senza aggiungere">
+          <svg class="icon"><use href="#i-chiudi"/></svg>
+        </button>
+      </form>
+    </div>
+
+    <div class="custom-scroll">
+      <h2 class="custom-sub">Ingredienti</h2>
+      <div class="ing-list" id="custom-ings"></div>
+
+      <h2 class="custom-sub">Aggiungi un ingrediente</h2>
+      <div class="chips" id="custom-extras"></div>
+      <p class="custom-note">Le aggiunte possono cambiare gli allergeni: se hai dubbi chiedi a noi.</p>
+    </div>
+
+    <div class="custom-foot">
+      <p class="custom-summary" id="custom-summary" aria-live="polite">Nessuna modifica</p>
+      <button type="button" class="wa-btn dark" id="custom-add">Aggiungi all'ordine</button>
+    </div>
+  </dialog>
+
+  <!-- Messaggi letti dagli screen reader (es. "Pagine 3 e 4 di 10") -->
+  <p class="sr-only" id="announce" aria-live="polite"></p>
+  <p class="toast" id="toast" aria-hidden="true"></p>
+
+  <script src="pizze.js" defer></script>
+  <script src="script.js" defer></script>
+</body>
+</html>

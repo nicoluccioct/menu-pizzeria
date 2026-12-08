@@ -1,0 +1,1998 @@
+<!DOCTYPE html>
+<html lang="it">
+<!-- File unico per telefono: generato da index.html + style.css + pizze.js + script.js.
+     Non modificarlo a mano: cambia i file originali e rigeneralo. -->
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Forno Lieve · Menu</title>
+  <meta name="description" content="Il menu di Forno Lieve, pizzeria napoletana a Catania: sfoglialo come un libro e ordina su WhatsApp.">
+  <meta name="theme-color" content="#e7e1d5">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://images.unsplash.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Instrument+Serif:ital@0;1&display=swap">
+  <style>
+/* =========================================================
+   MENU-LIBRO · Forno Lieve
+   1. Colori e misure       5. Contenuto delle pagine
+   2. Base                  6. Comandi sotto il libro
+   3. Il libro (3D)         7. Pulsante e pannello ordine
+   4. Versione telefono     8. Utilità
+   ========================================================= */
+
+/* ---------- 1. Colori e misure ---------- */
+:root {
+  --bg: #e7e1d5;          /* sfondo della pagina web */
+  --paper: #f7f3eb;       /* carta del libro */
+  --ink: #1e1c19;         /* testo principale */
+  --muted: #6a6259;       /* testo secondario */
+  --line: rgba(30, 28, 25, 0.14);
+  --accent: #b5391f;      /* rosso pomodoro: prezzi e dettagli */
+  --green: #3f6b3a;       /* vegetariana */
+  --cover: #1d1b18;       /* copertina */
+  --cover-ink: #f3ece0;
+
+  --serif: "Instrument Serif", Georgia, serif;
+  --sans: "Geist", system-ui, -apple-system, sans-serif;
+
+  --flip: 900ms;          /* durata del giro pagina */
+
+  /* Misura di UNA pagina (computer: libro aperto a due pagine).
+     Prende la misura più piccola tra: 560px, quanto entra in altezza, quanto entra in larghezza. */
+  --page-w: min(560px, calc((100svh - 130px) / 1.42), calc((100vw - 48px) / 2));
+  --page-h: calc(var(--page-w) * 1.42);
+}
+
+/* ---------- 2. Base ---------- */
+*, *::before, *::after { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  min-height: 100svh;
+  background:
+    radial-gradient(ellipse 70% 55% at 50% 45%, #f1ece2 0%, transparent 70%),
+    var(--bg);
+  color: var(--ink);
+  font-family: var(--sans);
+  overflow-x: hidden;
+}
+
+button { font: inherit; color: inherit; }
+/* Tocchi veloci (es. + premuto più volte) non fanno partire lo zoom del browser */
+button, a, label, .book { touch-action: manipulation; }
+
+.icon {
+  width: 1em;
+  height: 1em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex: none;
+}
+.icon .fill { fill: currentColor; stroke: none; }
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.stage {
+  min-height: 100svh;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 22px;
+  padding: max(24px, env(safe-area-inset-top)) max(24px, env(safe-area-inset-right))
+           max(24px, env(safe-area-inset-bottom)) max(24px, env(safe-area-inset-left));
+}
+
+/* ---------- 3. Il libro (3D) ----------
+   Ogni "foglio" (.leaf) ha due facce: davanti (.front) e dietro (.back).
+   Il foglio gira intorno al suo bordo sinistro (la costola del libro):
+   rotateY(-180deg) lo porta dalla pagina destra a quella sinistra.
+   backface-visibility: hidden nasconde la faccia che dà le spalle a chi guarda. */
+.book {
+  position: relative;
+  width: calc(var(--page-w) * 2);
+  height: var(--page-h);
+  perspective: calc(var(--page-w) * 5);   /* quanto è "profonda" la scena 3D */
+  translate: 0 0;
+  transition: translate var(--flip) cubic-bezier(.65, 0, .35, 1);
+}
+
+/* Libro chiuso: la copertina va al centro, non a destra */
+.book.double.at-start { translate: calc(var(--page-w) * -0.5) 0; }
+.book.double.at-end   { translate: calc(var(--page-w) *  0.5) 0; }
+
+/* Ombra morbida sotto il libro aperto */
+.book::before {
+  content: "";
+  position: absolute;
+  inset: auto 4% -26px 4%;
+  height: 40px;
+  background: radial-gradient(ellipse at center, rgba(40, 30, 20, .28), transparent 70%);
+  filter: blur(6px);
+  pointer-events: none;
+}
+
+.leaf {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 50%;
+  height: 100%;
+  transform-origin: left center;
+  transform-style: preserve-3d;
+  transform: rotateY(0deg);
+}
+.leaf.turned { transform: rotateY(-180deg); }
+
+/* L'animazione c'è solo se il sistema non chiede di ridurre i movimenti */
+@media (prefers-reduced-motion: no-preference) {
+  .leaf { transition: transform var(--flip) cubic-bezier(.65, 0, .35, 1); }
+}
+.book.no-anim, .book.no-anim .leaf { transition: none !important; }
+
+.face {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  background: var(--paper);
+  container-type: size;     /* i testi si ridimensionano in base alla pagina */
+  cursor: pointer;
+  box-shadow: 0 1px 2px rgba(30, 20, 10, .08), 0 18px 40px -18px rgba(30, 20, 10, .35);
+}
+.face.back { transform: rotateY(180deg); }
+
+/* Pagina destra: arrotondata fuori, ombra della costola a sinistra */
+.face.front { border-radius: 2px 6px 6px 2px; }
+.face.back  { border-radius: 6px 2px 2px 6px; }
+.face.front::after,
+.face.back::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.face.front::after { background: linear-gradient(to right, rgba(60, 40, 20, .16), rgba(60, 40, 20, 0) 9%); }
+.face.back::after  { background: linear-gradient(to left,  rgba(60, 40, 20, .16), rgba(60, 40, 20, 0) 9%); }
+
+/* Mentre la pagina gira si scurisce un po': sembra che pieghi la luce */
+@media (prefers-reduced-motion: no-preference) {
+  .leaf.flipping .face::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+    background: linear-gradient(to right, rgba(20, 14, 8, .0), rgba(20, 14, 8, .28));
+    animation: shade var(--flip) ease-in-out both;
+  }
+}
+@keyframes shade {
+  0%, 100% { opacity: 0; }
+  50% { opacity: 1; }
+}
+
+/* ---------- 4. Una pagina alla volta: telefoni e tablet in verticale ---------- */
+.book.single {
+  --page-w: min(620px, calc(100vw - 24px), calc((100svh - 120px) / 1.45));
+  --page-h: min(calc(var(--page-w) * 1.8), calc(100svh - 150px));
+  width: var(--page-w);
+}
+.book.single .leaf { left: 0; width: 100%; }
+.book.single .face.front { border-radius: 4px 8px 8px 4px; }
+/* La pagina girata sparisce (sul telefono non c'è spazio per la pagina sinistra) */
+.book.single .leaf.turned { opacity: 0; visibility: hidden; }
+@media (prefers-reduced-motion: no-preference) {
+  .book.single .leaf {
+    transition:
+      transform var(--flip) cubic-bezier(.65, 0, .35, 1),
+      opacity calc(var(--flip) * .35) ease calc(var(--flip) * .55),
+      visibility 0s linear var(--flip);
+  }
+  .book.single .leaf:not(.turned) {
+    transition:
+      transform var(--flip) cubic-bezier(.65, 0, .35, 1),
+      opacity calc(var(--flip) * .3) ease,
+      visibility 0s;
+  }
+}
+
+/* Tablet in verticale: una pagina grande con le proporzioni di un libro vero */
+@media (min-width: 761px) {
+  .book.single {
+    --page-w: min(760px, calc(100vw - 48px), calc((100svh - 140px) / 1.42));
+    --page-h: calc(var(--page-w) * 1.42);
+  }
+}
+
+/* Schermi bassi (telefono in orizzontale): l'altezza è troppo poca per un libro leggibile.
+   Le pagine prendono la misura dalla larghezza e si scorre in giù per leggerle. */
+@media (max-height: 560px) {
+  :root { --page-w: min(560px, calc((100vw - 48px) / 2)); }
+  .book.single {
+    --page-w: min(480px, calc(100vw - 24px));
+    --page-h: calc(var(--page-w) * 1.5);
+  }
+  .stage { place-content: start center; }
+}
+
+/* ---------- 5. Contenuto delle pagine ---------- */
+.page {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 9cqi 9cqi 7cqi;
+  font-size: clamp(10px, 3.3cqi, 19px);
+  line-height: 1.45;
+}
+.book.single .page { font-size: clamp(11px, 3.8cqi, 26px); padding: 8cqi 7.5cqi 6cqi; }
+
+.folio {
+  position: absolute;
+  bottom: 3.6cqi;
+  font-size: .72em;
+  letter-spacing: .12em;
+  color: var(--muted);
+}
+.front .folio { right: 6cqi; }
+.back .folio  { left: 6cqi; }
+.book.single .folio { right: 6cqi; left: auto; }
+
+.eyebrow {
+  margin: 0;
+  font-size: .7em;
+  font-weight: 500;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.page-title {
+  margin: .1em 0 .15em;
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: 2.6em;
+  line-height: 1;
+  letter-spacing: -.01em;
+}
+.page-title.continued { font-size: 1.9em; color: var(--muted); }
+
+.page-sub {
+  margin: 0 0 .6em;
+  color: var(--muted);
+  font-size: .9em;
+}
+
+/* --- Copertina --- */
+.face.is-cover { background: var(--cover); color: var(--cover-ink); }
+.face.is-cover::after { background: linear-gradient(to right, rgba(0,0,0,.45), rgba(255,255,255,.04) 4%, rgba(0,0,0,0) 10%); }
+.face.back.is-cover::after { background: linear-gradient(to left, rgba(0,0,0,.45), rgba(255,255,255,.04) 4%, rgba(0,0,0,0) 10%); }
+
+.cover {
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: .4em;
+}
+.cover-mark {
+  width: 3.4em;
+  height: 3.4em;
+  color: #e0b48c;
+  stroke-width: 1.2;
+  margin-bottom: .6em;
+}
+.cover-name {
+  margin: 0;
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: 4.4em;
+  line-height: .95;
+  letter-spacing: -.015em;
+}
+.cover-name em { color: #e0b48c; }
+.cover-sub {
+  margin: .5em 0 0;
+  font-size: .72em;
+  letter-spacing: .3em;
+  text-transform: uppercase;
+  color: rgba(243, 236, 224, .7);
+}
+.cover-rule {
+  width: 2.6em;
+  height: 1px;
+  margin: 1.6em 0 1.2em;
+  background: rgba(243, 236, 224, .35);
+  border: 0;
+}
+.cover-menu {
+  margin: 0;
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 1.7em;
+}
+.cover-hint {
+  position: absolute;
+  bottom: 9cqi;
+  left: 0;
+  right: 0;
+  margin: 0;
+  font-size: .72em;
+  letter-spacing: .08em;
+  color: rgba(243, 236, 224, .55);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .cover-hint { animation: breathe 2.8s ease-in-out infinite; }
+}
+@keyframes breathe {
+  0%, 100% { opacity: .55; }
+  50% { opacity: 1; }
+}
+
+.back-cover { justify-content: center; align-items: center; text-align: center; }
+.back-cover .cover-name { font-size: 2.6em; }
+.back-cover p { margin: .3em 0; color: rgba(243, 236, 224, .7); font-size: .8em; }
+.back-cover .demo { position: absolute; bottom: 9cqi; left: 9cqi; right: 9cqi; font-size: .66em; color: rgba(243, 236, 224, .45); }
+
+/* --- Benvenuto --- */
+.intro-photo {
+  margin: 0 0 1.4em;
+  aspect-ratio: 4 / 3;
+  border-radius: 4px;
+  overflow: hidden;
+  background: #ddd4c4;
+}
+.intro-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.intro-title {
+  margin: 0 0 .35em;
+  font-family: var(--serif);
+  font-style: italic;
+  font-weight: 400;
+  font-size: 2.8em;
+  line-height: 1;
+}
+.intro p { margin: 0 0 .8em; color: var(--muted); }
+.intro .sign { margin-top: auto; font-family: var(--serif); font-style: italic; font-size: 1.25em; color: var(--ink); }
+
+/* --- Indice --- */
+.toc { list-style: none; margin: 1em 0 0; padding: 0; }
+.toc li + li { border-top: 1px solid var(--line); }
+.toc button {
+  width: 100%;
+  display: flex;
+  align-items: baseline;
+  gap: .6em;
+  padding: .55em 0;
+  border: 0;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+}
+.toc .toc-name { font-family: var(--serif); font-size: 1.55em; line-height: 1.1; }
+.toc .toc-num { margin-left: auto; font-size: .8em; color: var(--muted); font-variant-numeric: tabular-nums; }
+@media (hover: hover) { .toc button:hover .toc-name { color: var(--accent); } }
+
+.legend {
+  margin-top: auto;
+  padding-top: 1em;
+  border-top: 1px solid var(--ink);
+}
+.legend h3 { margin: 0 0 .6em; font-size: .7em; font-weight: 500; letter-spacing: .18em; text-transform: uppercase; }
+.legend ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: .45em 1em;
+  font-size: .8em;
+  color: var(--muted);
+}
+.legend li { display: flex; align-items: center; gap: .5em; }
+.legend .icon { font-size: 1.35em; color: var(--ink); }
+.legend .tip { margin: .9em 0 0; font-size: .78em; color: var(--muted); }
+
+/* --- Pizze --- */
+.dishes {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-evenly;
+  gap: .6em;
+  margin-top: .4em;
+}
+.dish {
+  display: grid;
+  grid-template-columns: 25% 1fr;
+  gap: 0 6%;
+  align-items: center;
+}
+.dish-photo {
+  aspect-ratio: 1;
+  border-radius: 50%;
+  overflow: hidden;
+  background: #e2d8c7;
+  box-shadow: 0 6px 14px -8px rgba(40, 25, 10, .5);
+}
+.dish-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+.dish-head { display: flex; align-items: baseline; gap: .5em; }
+.dish-name {
+  margin: 0;
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: 1.5em;
+  line-height: 1.05;
+}
+.leader { flex: 1; min-width: 1em; border-bottom: 1px dotted rgba(30, 28, 25, .35); translate: 0 -.3em; }
+.price {
+  font-weight: 600;
+  font-size: 1.12em;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.dish-desc { margin: .25em 0 .45em; font-size: .84em; color: var(--muted); line-height: 1.42; }
+
+.dish-foot { display: flex; align-items: center; gap: .6em; }
+.tags { list-style: none; margin: 0; padding: 0; display: flex; gap: .35em; color: var(--muted); }
+.tags li { display: grid; place-items: center; }
+.tags .icon { font-size: 1.2em; }
+.tags .is-vegetariana { color: var(--green); }
+.tags .is-piccante { color: var(--accent); }
+
+.qty {
+  margin-left: auto;
+  font-size: .8em;
+  font-weight: 600;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+.qty:empty { display: none; }
+.add-btn {
+  position: relative;
+  margin-left: auto;
+  width: 2em;
+  height: 2em;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(30, 28, 25, .35);
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+  transition: background-color .2s, color .2s, border-color .2s;
+}
+.qty:not(:empty) + .add-btn { margin-left: 0; }
+.add-btn::before { content: ""; position: absolute; inset: -10px; } /* area di tocco più grande */
+.add-btn .icon { font-size: 1.05em; }
+@media (hover: hover) { .add-btn:hover { background: var(--ink); border-color: var(--ink); color: var(--paper); } }
+.add-btn.has-items { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+/* --- Bevande e dolci --- */
+.extra-group { margin-top: 1em; }
+@container (max-height: 560px) {
+  .extra-item { padding: .3em 0; }
+  .extra-group + .extra-group { margin-top: .8em; }
+}
+.extra-group + .extra-group { margin-top: 1.3em; }
+.extra-group h3 {
+  margin: 0 0 .3em;
+  padding-bottom: .3em;
+  border-bottom: 1px solid var(--ink);
+  font-size: .7em;
+  font-weight: 500;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+}
+.extra-list { list-style: none; margin: 0; padding: 0; }
+.extra-item {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0 .8em;
+  align-items: center;
+  padding: .5em 0;
+}
+.extra-item + .extra-item { border-top: 1px solid var(--line); }
+.extra-item .dish-head { gap: .5em; }
+.extra-item .dish-name { font-size: 1.2em; }
+.extra-item .dish-desc { margin: .1em 0 0; display: flex; gap: .5em; align-items: center; }
+.extra-item .tags .icon { font-size: 1.05em; }
+.extra-item .dish-foot { gap: .5em; }
+
+/* --- Info e orari --- */
+.info-block { margin-top: 1em; }
+.info-block h3 { margin: 0 0 .4em; font-size: .7em; font-weight: 500; letter-spacing: .18em; text-transform: uppercase; color: var(--accent); }
+.info-block p { margin: 0; }
+.hours { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: .35em 1em; font-size: .9em; }
+.hours dt { color: var(--muted); }
+.hours dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
+.info-cta {
+  margin-top: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .55em;
+  padding: .95em 1em;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--paper);
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color .2s;
+}
+@media (hover: hover) { .info-cta:hover { background: var(--accent); } }
+.info-cta .icon { font-size: 1.3em; }
+.info-note { margin: .8em 0 0; font-size: .72em; color: var(--muted); text-align: center; }
+
+/* Pagina vuota (retro dei fogli sul telefono) */
+.face.blank { cursor: default; }
+
+/* ---------- 6. Comandi sotto il libro ---------- */
+.controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.round-btn {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(30, 28, 25, .2);
+  border-radius: 50%;
+  background: var(--paper);
+  cursor: pointer;
+  font-size: 18px;
+  transition: background-color .2s, color .2s, opacity .2s;
+}
+@media (hover: hover) { .round-btn:hover:not(:disabled) { background: var(--ink); color: var(--paper); } }
+.round-btn:disabled { opacity: .35; cursor: default; }
+.round-btn.small { width: 38px; height: 38px; font-size: 16px; }
+
+.text-btn {
+  height: 44px;
+  padding: 0 16px;
+  border: 1px solid rgba(30, 28, 25, .2);
+  border-radius: 999px;
+  background: transparent;
+  cursor: pointer;
+  font-size: 14px;
+  transition: background-color .2s;
+}
+@media (hover: hover) { .text-btn:hover { background: var(--paper); } }
+
+.page-label {
+  min-width: 13ch;
+  margin: 0;
+  text-align: center;
+  font-size: 13px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- 7. Pulsante e pannello ordine ---------- */
+.fab {
+  position: fixed;
+  right: max(16px, env(safe-area-inset-right));
+  bottom: max(16px, env(safe-area-inset-bottom));
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 52px;
+  padding: 0 20px 0 16px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--paper);
+  font-size: 15px;
+  font-weight: 500;
+  cursor: pointer;
+  box-shadow: 0 10px 30px -10px rgba(20, 10, 0, .55);
+  transition: background-color .2s;
+}
+@media (hover: hover) { .fab:hover { background: var(--accent); } }
+.fab .icon { font-size: 22px; }
+.badge {
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+}
+@media (hover: hover) { .fab:hover .badge { background: var(--paper); color: var(--accent); } }
+.badge[hidden] { display: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .fab.bump { animation: bump .45s cubic-bezier(.3, 1.6, .5, 1); }
+}
+@keyframes bump {
+  40% { scale: 1.08; }
+}
+
+/* Il pannello: a destra sul computer, dal basso sul telefono */
+.sheet {
+  width: min(420px, 100vw);
+  max-width: 100vw;
+  height: 100dvh;
+  max-height: 100dvh;
+  margin: 0 0 0 auto;
+  padding: 28px 26px;
+  border: 0;
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: -20px 0 60px -20px rgba(20, 10, 0, .4);
+}
+/* La colonna vale sempre, anche mentre il pannello si chiude (sennò gli elementi si mettono in fila) */
+.sheet { flex-direction: column; }
+.sheet[open] { display: flex; }
+.sheet:modal { overscroll-behavior: contain; }
+.sheet::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background: rgba(30, 24, 18, .45);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .sheet,
+  .sheet::backdrop {
+    transition: translate .35s cubic-bezier(.2, .8, .2, 1), opacity .3s, display .35s allow-discrete, overlay .35s allow-discrete;
+  }
+  .sheet:not([open]) { translate: 100% 0; }
+  .sheet:not([open])::backdrop { opacity: 0; }
+  @starting-style {
+    .sheet[open] { translate: 100% 0; }
+    .sheet[open]::backdrop { opacity: 0; }
+  }
+}
+
+.order-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; }
+.order-head h1 { margin: 0; font-family: var(--serif); font-weight: 400; font-size: 34px; }
+
+.order-empty { margin: 0; padding: 22px 0; color: var(--muted); line-height: 1.5; }
+.inline-plus {
+  display: inline-grid;
+  place-items: center;
+  width: 1.5em;
+  height: 1.5em;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  font-size: .9em;
+}
+
+.order-list { list-style: none; margin: 0; padding: 0; overflow-y: auto; flex: 0 1 auto; }
+.order-list li {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  gap: 12px;
+  align-items: center;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+}
+.order-item-name { font-family: var(--serif); font-size: 20px; line-height: 1.1; }
+.order-item-price { display: block; font-size: 13px; color: var(--muted); font-family: var(--sans); margin-top: 2px; }
+.stepper { display: flex; align-items: center; gap: 8px; }
+.stepper button {
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(30, 28, 25, .25);
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+  position: relative;
+}
+.stepper button::before { content: ""; position: absolute; inset: -6px; }
+@media (hover: hover) { .stepper button:hover { background: var(--ink); color: var(--paper); } }
+.stepper output { min-width: 1.5ch; text-align: center; font-weight: 600; font-variant-numeric: tabular-nums; }
+.order-line-total { min-width: 64px; text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
+
+.order-total {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding: 18px 0 8px;
+  font-size: 15px;
+}
+.order-total strong { font-size: 26px; color: var(--accent); font-variant-numeric: tabular-nums; }
+
+.order-label { display: block; margin: 14px 0 6px; font-size: 13px; font-weight: 500; }
+.order-label span { font-weight: 400; color: var(--muted); }
+.order textarea {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid rgba(30, 28, 25, .25);
+  border-radius: 8px;
+  background: #fffdf8;
+  font: inherit;
+  font-size: 16px;   /* 16px evita lo zoom automatico su iPhone */
+  resize: vertical;
+}
+
+.wa-btn {
+  margin-top: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 54px;
+  border-radius: 999px;
+  background: #1f7a4d;
+  color: #fff;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-color .2s;
+}
+@media (hover: hover) { .wa-btn:hover { background: #17633e; } }
+.wa-btn .icon { font-size: 22px; }
+.order-hint { margin: 10px 0 0; font-size: 12px; color: var(--muted); text-align: center; }
+
+/* Ordine vuoto: niente totale e niente note */
+.order.is-empty .order-total,
+.order.is-empty .order-label,
+.order.is-empty textarea { display: none; }
+
+/* --- Pannello "Personalizza" --- */
+.order-head .eyebrow { margin-bottom: 2px; }
+.custom-scroll {
+  flex: 1 1 auto;
+  min-height: 0;              /* permette alla lista di scorrere dentro il pannello */
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  margin: 0 -26px;
+  padding: 0 26px 8px;
+}
+.custom-sub {
+  margin: 14px 0 6px;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+.ing-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+}
+.ing-name { display: block; font-family: var(--serif); font-size: 19px; line-height: 1.1; }
+.ing-hint { display: block; margin-top: 2px; font-size: 12px; color: var(--muted); }
+
+/* Interruttore a tre posizioni: Senza · Normale · Doppio (sono veri radio button) */
+.seg {
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid rgba(30, 28, 25, .18);
+  border-radius: 999px;
+}
+.seg label { position: relative; }
+.seg input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
+.seg span {
+  display: block;
+  padding: 7px 11px;
+  border-radius: 999px;
+  font-size: 13px;
+  white-space: nowrap;
+  transition: background-color .2s, color .2s;
+}
+@media (hover: hover) { .seg input:hover:not(:checked, :disabled) + span { background: rgba(30, 28, 25, .07); } }
+.seg input:checked + span { background: var(--ink); color: var(--paper); }
+.seg input[value="senza"]:checked + span { background: var(--accent); color: #fff; }
+.seg input[value="doppio"]:checked + span { background: var(--green); color: #fff; }
+.seg input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
+.seg input:disabled { cursor: not-allowed; }
+.seg input:disabled + span { opacity: .3; text-decoration: line-through; }
+
+/* Ingredienti da aggiungere: "chip" con casella nascosta */
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { position: relative; }
+.chip input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
+.chip span {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  padding: 8px 12px;
+  border: 1px solid rgba(30, 28, 25, .2);
+  border-radius: 999px;
+  font-size: 14px;
+  transition: background-color .2s, color .2s, border-color .2s;
+}
+.chip small { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+@media (hover: hover) { .chip input:hover + span { border-color: var(--ink); } }
+.chip input:checked + span { background: var(--green); border-color: var(--green); color: #fff; }
+.chip input:checked + span small { color: rgba(255, 255, 255, .8); }
+.chip input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.custom-note { margin: 14px 0 0; font-size: 12px; color: var(--muted); }
+.custom-foot { padding-top: 12px; border-top: 1px solid var(--line); }
+.custom-summary { margin: 0; min-height: 1.4em; font-size: 13px; color: var(--muted); }
+.wa-btn.dark {
+  width: 100%;
+  margin-top: 10px;
+  border: 0;
+  background: var(--ink);
+  color: var(--paper);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+@media (hover: hover) { .wa-btn.dark:hover { background: var(--accent); } }
+
+/* Pulsante "Modifica" sulle pagine del libro */
+.mod-btn {
+  position: relative;
+  margin-left: auto;
+  padding: .3em .2em;
+  border: 0;
+  background: none;
+  font-size: .78em;
+  color: var(--muted);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.mod-btn::before { content: ""; position: absolute; inset: -8px -4px; }
+@media (hover: hover) { .mod-btn:hover { color: var(--accent); } }
+.mod-btn ~ .qty,
+.mod-btn ~ .add-btn { margin-left: 0; }
+
+/* Modifiche scritte sotto il nome nel carrello */
+.order-item-mods { display: block; margin-top: 3px; font-family: var(--sans); font-size: 12.5px; line-height: 1.35; color: var(--green); }
+
+/* Messaggio breve "Aggiunta!" */
+.toast {
+  position: fixed;
+  left: 50%;
+  top: 18px;
+  z-index: 11;
+  margin: 0;
+  padding: 10px 18px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--paper);
+  font-size: 14px;
+  translate: -50% -10px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .25s, translate .25s;
+}
+.toast.show { opacity: 1; translate: -50% 0; }
+
+/* Telefono: comandi più compatti, pulsante ordine rotondo, pannello dal basso */
+@media (max-width: 760px) {
+  .stage { gap: 16px; padding: 12px max(12px, env(safe-area-inset-right)) 84px max(12px, env(safe-area-inset-left)); }
+  .controls { gap: 8px; }
+  .page-label { min-width: 9ch; font-size: 12px; }
+  .text-btn { padding: 0 14px; }
+  .fab { padding: 0 16px 0 14px; height: 52px; }
+  .fab-text { display: none; }
+  .fab-text + .badge { margin-left: -2px; }
+
+  .sheet {
+    width: 100vw;
+    height: fit-content;   /* alto quanto il contenuto, non tutto lo schermo */
+    max-height: 88dvh;
+    margin: auto 0 0 0;
+    padding: 22px 20px calc(20px + env(safe-area-inset-bottom));
+    border-radius: 18px 18px 0 0;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .sheet:not([open]) { translate: 0 100%; }
+    @starting-style {
+      .sheet[open] { translate: 0 100%; }
+    }
+  }
+}
+
+/* Schermi molto bassi (telefono in orizzontale): meno margini */
+@media (max-height: 520px) {
+  .stage { gap: 10px; padding-block: 10px; }
+}
+
+/* ---------- 8. Utilità ---------- */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+  </style>
+</head>
+<body>
+
+  <!-- Icone disegnate una volta sola e riusate con <use href="#..."> -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <symbol id="i-glutine" viewBox="0 0 24 24"><path d="M12 22V5"/><path d="M12 10c-2.6 0-4-1.5-4-4 2.6 0 4 1.5 4 4zM12 10c2.6 0 4-1.5 4-4-2.6 0-4 1.5-4 4zM12 15.5c-2.6 0-4-1.5-4-4 2.6 0 4 1.5 4 4zM12 15.5c2.6 0 4-1.5 4-4-2.6 0-4 1.5-4 4zM12 5c-.8-1-.8-2 0-3 .8 1 .8 2 0 3z"/></symbol>
+      <symbol id="i-lattosio" viewBox="0 0 24 24"><path d="M9 2.5h6M10 2.5v3.2L8 9v11.5h8V9l-2-3.3V2.5M8 13h8"/></symbol>
+      <symbol id="i-uova" viewBox="0 0 24 24"><path d="M12 3c-3.4 0-6 6-6 10.2a6 6 0 0 0 12 0C18 9 15.4 3 12 3z"/></symbol>
+      <symbol id="i-frutta-guscio" viewBox="0 0 24 24"><path d="M5.5 10.5h13M6.5 10.5c0-3 2.4-5 5.5-5s5.5 2 5.5 5M12 5.5V3M7 10.5c.4 5 2.6 8.6 5 10 2.4-1.4 4.6-5 5-10"/></symbol>
+      <symbol id="i-vegetariana" viewBox="0 0 24 24"><path d="M5 20c0-9 5.5-15 15-15 0 10-6 15-14 15M5 20l8.5-8.5"/></symbol>
+      <symbol id="i-piccante" viewBox="0 0 24 24"><path d="M7.5 20.5c6.5 0 11.5-5 11.5-11.3 0-1.2-1-1.8-2-1-1.6 4.2-5.4 7.7-10 8.6-1.6.3-1.6 3.7.5 3.7zM17.5 8c.2-2 1.2-3.3 3-4"/></symbol>
+      <symbol id="i-piu" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+      <symbol id="i-meno" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+      <symbol id="i-chiudi" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+      <symbol id="i-avanti" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
+      <symbol id="i-indietro" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+      <symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 19.5l1.3-3.9A8 8 0 1 1 8.6 19L4 19.5z"/><path d="M9.2 9.3c.3 2.4 2.1 4.3 4.6 5l1-1.1 1.7.8-.4 1.6c-3.9.2-7.7-3.3-7.9-7.2l1.6-.5.9 1.6-1.5.8z" class="fill"/></symbol>
+      <symbol id="i-forno" viewBox="0 0 24 24"><path d="M4 19v-6a8 8 0 0 1 16 0v6M2.5 19h19M10 19v-2.5a2 2 0 0 1 4 0V19M12 7.5c-1-1-1-2.2 0-3.5 1 1.3 1 2.5 0 3.5z"/></symbol>
+    </defs>
+  </svg>
+
+  <main class="stage" id="stage">
+    <h1 class="sr-only">Forno Lieve, menu della pizzeria</h1>
+
+    <!-- Il libro: le pagine vengono create da script.js leggendo pizze.js -->
+    <div class="book" id="book" role="region" aria-roledescription="libro" aria-label="Menu sfogliabile"></div>
+
+    <nav class="controls" aria-label="Sfoglia il menu">
+      <button type="button" class="round-btn" id="prev" aria-label="Pagina precedente">
+        <svg class="icon"><use href="#i-indietro"/></svg>
+      </button>
+      <button type="button" class="text-btn" id="to-index">Indice</button>
+      <p class="page-label" id="page-label">Copertina</p>
+      <button type="button" class="round-btn" id="next" aria-label="Pagina successiva">
+        <svg class="icon"><use href="#i-avanti"/></svg>
+      </button>
+    </nav>
+  </main>
+
+  <!-- Pulsante fisso dell'ordine -->
+  <button type="button" class="fab" id="open-order" aria-haspopup="dialog">
+    <svg class="icon"><use href="#i-chat"/></svg>
+    <span class="fab-text">Ordina su WhatsApp</span>
+    <span class="badge" id="badge" hidden>0</span>
+  </button>
+
+  <!-- Pannello dell'ordine: <dialog> nativo, si chiude con Esc o cliccando fuori -->
+  <dialog class="sheet order" id="order" closedby="any" aria-labelledby="order-title">
+    <div class="order-head">
+      <h1 id="order-title">Il tuo ordine</h1>
+      <form method="dialog">
+        <button class="round-btn small" id="order-close" aria-label="Chiudi">
+          <svg class="icon"><use href="#i-chiudi"/></svg>
+        </button>
+      </form>
+    </div>
+
+    <p class="order-empty" id="order-empty">
+      Il tuo ordine è vuoto. Sfoglia il menu e premi
+      <span class="inline-plus" aria-hidden="true">+</span> accanto a ciò che ti va.
+    </p>
+    <ul class="order-list" id="order-list"></ul>
+
+    <div class="order-total" id="order-total-row">
+      <span>Totale</span>
+      <strong id="order-total">0,00 €</strong>
+    </div>
+
+    <label class="order-label" for="order-notes">Note per la cucina <span>(facoltative)</span></label>
+    <textarea id="order-notes" rows="2" placeholder="Es. senza cipolla, ritiro alle 20:30"></textarea>
+
+    <a class="wa-btn" id="order-send" target="_blank" rel="noopener">
+      <svg class="icon"><use href="#i-chat"/></svg>
+      <span id="order-send-text">Invia su WhatsApp</span>
+    </a>
+    <p class="order-hint">Si apre WhatsApp con il messaggio già scritto: controllalo e premi invia.</p>
+  </dialog>
+
+  <!-- Pannello "Personalizza": togliere, raddoppiare o aggiungere ingredienti -->
+  <dialog class="sheet custom" id="custom" closedby="any" aria-labelledby="custom-title">
+    <div class="order-head">
+      <div>
+        <p class="eyebrow">Personalizza</p>
+        <h1 id="custom-title">Pizza</h1>
+      </div>
+      <form method="dialog">
+        <button class="round-btn small" aria-label="Chiudi senza aggiungere">
+          <svg class="icon"><use href="#i-chiudi"/></svg>
+        </button>
+      </form>
+    </div>
+
+    <div class="custom-scroll">
+      <h2 class="custom-sub">Ingredienti</h2>
+      <div class="ing-list" id="custom-ings"></div>
+
+      <h2 class="custom-sub">Aggiungi un ingrediente</h2>
+      <div class="chips" id="custom-extras"></div>
+      <p class="custom-note">Le aggiunte possono cambiare gli allergeni: se hai dubbi chiedi a noi.</p>
+    </div>
+
+    <div class="custom-foot">
+      <p class="custom-summary" id="custom-summary" aria-live="polite">Nessuna modifica</p>
+      <button type="button" class="wa-btn dark" id="custom-add">Aggiungi all'ordine</button>
+    </div>
+  </dialog>
+
+  <!-- Messaggi letti dagli screen reader (es. "Pagine 3 e 4 di 10") -->
+  <p class="sr-only" id="announce" aria-live="polite"></p>
+  <p class="toast" id="toast" aria-hidden="true"></p>
+
+  <script>
+/*
+  CONTENUTI DEL MENU
+  ------------------
+  Questo è l'unico file da toccare per cambiare pizze, prezzi, orari o numero WhatsApp.
+  Il resto del sito (grafica e animazioni) legge tutto da qui.
+
+  - prezzo: numero con il punto (6.5 = 6,50 €)
+  - allergeni: chiavi della lista ALLERGENI qui sotto
+  - etichette: "vegetariana" e/o "piccante"
+  - foto: codice della foto su Unsplash (vedi CREDITI-FOTO.md)
+*/
+
+const MENU = {
+  info: {
+    nome: "Forno Lieve",
+    sottotitolo: "Pizzeria napoletana",
+    citta: "Catania",
+    indirizzo: "Via dei Forni 12, 95100 Catania",
+    telefono: "+39 000 000 0000",
+    // Numero WhatsApp SENZA + e senza spazi (39 = prefisso Italia).
+    // È un numero finto: mettilo vero quando lo usi per un cliente.
+    whatsapp: "390000000000",
+    orari: [
+      ["Lunedì", "Chiuso"],
+      ["Martedì – Venerdì", "19:00 – 23:30"],
+      ["Sabato e domenica", "12:30 – 15:00 · 19:00 – 24:00"],
+    ],
+    // Foto della pagina di benvenuto
+    fotoBenvenuto: "1651981075280-9a9e01acbff0",
+  },
+
+  allergeni: {
+    glutine: "Glutine",
+    lattosio: "Latte e lattosio",
+    uova: "Uova",
+    "frutta-guscio": "Frutta a guscio",
+    vegetariana: "Vegetariana",
+    piccante: "Piccante",
+  },
+
+  /*
+    INGREDIENTI per il pannello "Modifica"
+    - nome: come appare nel pannello e nel messaggio WhatsApp
+    - extra: quanto costa metterlo doppio o aggiungerlo (0 = gratis)
+    - fisso: true = non si può togliere (senza pomodoro non è più quella pizza)
+  */
+  ingredienti: {
+    pomodoro: { nome: "Pomodoro San Marzano", extra: 0.5, fisso: true },
+    fiordilatte: { nome: "Fiordilatte", extra: 1 },
+    bufala: { nome: "Mozzarella di bufala", extra: 2.5 },
+    provola: { nome: "Provola affumicata", extra: 1.5 },
+    gorgonzola: { nome: "Gorgonzola dolce", extra: 1.5 },
+    parmigiano: { nome: "Parmigiano Reggiano", extra: 1.5 },
+    ricotta: { nome: "Ricotta di pecora", extra: 1.5 },
+    burrata: { nome: "Burrata", extra: 3 },
+    stracciatella: { nome: "Stracciatella", extra: 2.5 },
+    cotto: { nome: "Prosciutto cotto", extra: 1.5 },
+    crudo: { nome: "Prosciutto crudo", extra: 2.5 },
+    "salame-piccante": { nome: "Salame piccante", extra: 1.5 },
+    salsiccia: { nome: "Salsiccia al finocchietto", extra: 2 },
+    nduja: { nome: "'Nduja", extra: 1.5 },
+    funghi: { nome: "Funghi", extra: 1 },
+    carciofi: { nome: "Carciofi", extra: 1 },
+    olive: { nome: "Olive", extra: 1 },
+    cipolla: { nome: "Cipolla di Tropea", extra: 1 },
+    peperoni: { nome: "Peperoni arrostiti", extra: 1 },
+    zucchine: { nome: "Zucchine", extra: 1 },
+    melanzane: { nome: "Melanzane", extra: 1 },
+    spinaci: { nome: "Spinaci", extra: 1 },
+    friarielli: { nome: "Friarielli", extra: 1.5 },
+    rucola: { nome: "Rucola", extra: 1 },
+    pomodorini: { nome: "Pomodorini", extra: 1 },
+    pesto: { nome: "Pesto di basilico", extra: 1.5 },
+    peperoncino: { nome: "Peperoncino fresco", extra: 0.5 },
+    aglio: { nome: "Aglio", extra: 0 },
+    basilico: { nome: "Basilico", extra: 0 },
+    origano: { nome: "Origano", extra: 0 },
+    rosmarino: { nome: "Rosmarino", extra: 0 },
+    limone: { nome: "Scorza di limone", extra: 0 },
+  },
+
+  categorie: [
+    {
+      id: "classiche",
+      titolo: "Le Classiche",
+      sottotitolo: "La tradizione napoletana, impasto a 48 ore.",
+      pizze: [
+        {
+          id: "margherita",
+          nome: "Margherita",
+          descrizione: "Pomodoro San Marzano, fiordilatte di Agerola, basilico fresco e olio extravergine.",
+          prezzo: 6.5,
+          allergeni: ["glutine", "lattosio"],
+          etichette: ["vegetariana"],
+          foto: "1595854341625-f33ee10dbf94",
+          ingredienti: ["pomodoro", "fiordilatte", "basilico"],
+        },
+        {
+          id: "marinara",
+          nome: "Marinara",
+          descrizione: "Pomodoro, aglio rosso di Nubia, origano di montagna e olio extravergine. Senza latticini.",
+          prezzo: 5.5,
+          allergeni: ["glutine"],
+          etichette: ["vegetariana"],
+          foto: "1590947132387-155cc02f3212",
+          ingredienti: ["pomodoro", "aglio", "origano"],
+        },
+        {
+          id: "diavola",
+          nome: "Diavola",
+          descrizione: "Pomodoro, fiordilatte, salame piccante calabrese e un filo d'olio al peperoncino.",
+          prezzo: 8,
+          allergeni: ["glutine", "lattosio"],
+          etichette: ["piccante"],
+          foto: "1692737580547-b45bb4a02356",
+          ingredienti: ["pomodoro", "fiordilatte", "salame-piccante"],
+        },
+        {
+          id: "capricciosa",
+          nome: "Capricciosa",
+          descrizione: "Pomodoro, fiordilatte, prosciutto cotto, funghi champignon, carciofi e olive nere.",
+          prezzo: 9,
+          allergeni: ["glutine", "lattosio"],
+          etichette: [],
+          foto: "1604382355076-af4b0eb60143",
+          ingredienti: ["pomodoro", "fiordilatte", "cotto", "funghi", "carciofi", "olive"],
+        },
+        {
+          id: "salsiccia-funghi",
+          nome: "Salsiccia e funghi",
+          descrizione: "Pomodoro, fiordilatte, salsiccia al finocchietto, funghi e olive taggiasche.",
+          prezzo: 8.5,
+          allergeni: ["glutine", "lattosio"],
+          etichette: [],
+          foto: "1604382354936-07c5d9983bd3",
+          ingredienti: ["pomodoro", "fiordilatte", "salsiccia", "funghi", "olive"],
+        },
+        {
+          id: "tropea",
+          nome: "Tropea",
+          descrizione: "Pomodoro, fiordilatte, cipolla rossa di Tropea stufata, peperoncino fresco e origano.",
+          prezzo: 8,
+          allergeni: ["glutine", "lattosio"],
+          etichette: ["vegetariana", "piccante"],
+          foto: "1655673654158-9f7285b7d1ea",
+          ingredienti: ["pomodoro", "fiordilatte", "cipolla", "peperoncino", "origano"],
+        },
+      ],
+    },
+    {
+      id: "bianche",
+      titolo: "Le Bianche",
+      sottotitolo: "Senza pomodoro, tutta la dolcezza dei latticini.",
+      pizze: [
+        {
+          id: "quattro-formaggi",
+          nome: "Quattro formaggi",
+          descrizione: "Fiordilatte, gorgonzola dolce, provola affumicata e Parmigiano Reggiano 24 mesi.",
+          prezzo: 9,
+          allergeni: ["glutine", "lattosio"],
+          etichette: ["vegetariana"],
+          foto: "1627461985459-51600559fffe",
+          ingredienti: ["fiordilatte", "gorgonzola", "provola", "parmigiano"],
+        },
+        {
+          id: "pomodorini-rosmarino",
+          nome: "Pomodorini e rosmarino",
+          descrizione: "Fiordilatte, pomodorini confit, rosmarino e scaglie di sale di Trapani.",
+          prezzo: 7.5,
+          allergeni: ["glutine", "lattosio"],
+          etichette: ["vegetariana"],
+          foto: "1513104890138-7c749659a591",
+          ingredienti: ["fiordilatte", "pomodorini", "rosmarino"],
+        },
+        {
+          id: "verde",
+          nome: "Verde",
+          descrizione: "Fiordilatte, spinaci saltati, ricotta di pecora e scorza di limone di Siracusa.",
+          prezzo: 8.5,
+          allergeni: ["glutine", "lattosio"],
+          etichette: ["vegetariana"],
+          foto: "1593560708920-61dd98c46a4e",
+          ingredienti: ["fiordilatte", "spinaci", "ricotta", "limone"],
+        },
+        {
+          id: "provola-basilico",
+          nome: "Provola e basilico",
+          descrizione: "Provola affumicata, fiordilatte, basilico e pepe nero macinato al momento.",
+          prezzo: 8,
+          allergeni: ["glutine", "lattosio"],
+          etichette: ["vegetariana"],
+          foto: "1669490883041-2d0ac48bc4c8",
+          ingredienti: ["provola", "fiordilatte", "basilico"],
+        },
+      ],
+    },
+    {
+      id: "speciali",
+      titolo: "Le Speciali",
+      sottotitolo: "Le idee dei nostri pizzaioli. Cambiano con le stagioni.",
+      pizze: [
+        {
+          id: "bufalina",
+          nome: "Bufalina",
+          descrizione: "Pomodoro San Marzano, mozzarella di bufala campana DOP aggiunta in uscita e basilico.",
+          prezzo: 10,
+          allergeni: ["glutine", "lattosio"],
+          etichette: ["vegetariana"],
+          foto: "1682264788192-9abdec90c425",
+          ingredienti: ["pomodoro", "bufala", "basilico"],
+        },
+        {
+          id: "ortolana",
+          nome: "Ortolana",
+          descrizione: "Fiordilatte, peperoni arrostiti, zucchine, melanzane e cipolla rossa.",
+          prezzo: 9,
+          allergeni: ["glutine", "lattosio"],
+          etichette: ["vegetariana"],
+          foto: "1565299624946-b28f40a0ae38",
+          ingredienti: ["fiordilatte", "peperoni", "zucchine", "melanzane", "cipolla"],
+        },
+        {
+          id: "burrata-pesto",
+          nome: "Burrata e pesto",
+          descrizione: "Pomodoro, burrata pugliese, pesto di basilico con pinoli e pomodorini.",
+          prezzo: 11,
+          allergeni: ["glutine", "lattosio", "frutta-guscio"],
+          etichette: ["vegetariana"],
+          foto: "1581873372796-635b67ca2008",
+          ingredienti: ["pomodoro", "burrata", "pesto", "pomodorini"],
+        },
+        {
+          id: "nduja-stracciatella",
+          nome: "'Nduja e stracciatella",
+          descrizione: "Fiordilatte, 'nduja di Spilinga, friarielli e stracciatella a crudo.",
+          prezzo: 11,
+          allergeni: ["glutine", "lattosio"],
+          etichette: ["piccante"],
+          foto: "1555072956-7758afb20e8f",
+          ingredienti: ["fiordilatte", "nduja", "friarielli", "stracciatella"],
+        },
+      ],
+    },
+  ],
+
+  // Pagina senza foto: bevande e dolci
+  extra: {
+    id: "bevande-dolci",
+    titolo: "Da bere e per finire",
+    gruppi: [
+      {
+        titolo: "Bevande",
+        voci: [
+          { id: "acqua", nome: "Acqua naturale o frizzante", descrizione: "Bottiglia da 50 cl", prezzo: 1.5, allergeni: [] },
+          { id: "bibite", nome: "Bibite in lattina", descrizione: "Cola, aranciata, chinotto", prezzo: 2.5, allergeni: [] },
+          { id: "birra", nome: "Birra artigianale", descrizione: "Bionda non filtrata, 33 cl", prezzo: 5, allergeni: ["glutine"] },
+          { id: "vino", nome: "Calice di Etna Rosso", descrizione: "Nerello Mascalese", prezzo: 5, allergeni: [] },
+        ],
+      },
+      {
+        titolo: "Dolci",
+        voci: [
+          { id: "tiramisu", nome: "Tiramisù della casa", descrizione: "Savoiardi, mascarpone e caffè", prezzo: 5, allergeni: ["glutine", "lattosio", "uova"] },
+          { id: "cannolo", nome: "Cannolo siciliano", descrizione: "Ricotta di pecora, riempito al momento", prezzo: 4, allergeni: ["glutine", "lattosio"] },
+          { id: "sorbetto", nome: "Sorbetto al limone", descrizione: "Limoni di Siracusa", prezzo: 3.5, allergeni: [] },
+        ],
+      },
+    ],
+  },
+};
+
+  </script>
+  <script>
+/*
+  MENU-LIBRO · comportamento
+  1. Preparazione          4. Sfogliare (frecce, clic, tastiera, swipe)
+  2. Creare le pagine      5. L'ordine (carrello + WhatsApp)
+  3. Il libro              6. Avvio
+*/
+(() => {
+  "use strict";
+
+  /* ---------- 1. Preparazione ---------- */
+  const { info, allergeni, categorie, extra } = MENU;
+  const euro = new Intl.NumberFormat("it-IT", { style: "currency", currency: "EUR" });
+  // Una pagina alla volta: telefoni (fino a 760px) e tablet tenuti in verticale (fino a 1100px).
+  // In orizzontale i tablet mostrano il libro aperto a due pagine.
+  const phoneLayout = matchMedia("(max-width: 760px), (orientation: portrait) and (max-width: 1100px)");
+  const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+  const FLIP_MS = 900;      // uguale a --flip in style.css
+  const STAGGER_MS = 110;   // ritardo tra un foglio e l'altro quando si saltano più pagine
+
+  const $ = (sel) => document.querySelector(sel);
+  const book = $("#book");
+
+  // Tutte le voci ordinabili (pizze + bevande e dolci), cercabili per id
+  const items = new Map();
+  categorie.forEach((c) => c.pizze.forEach((p) => items.set(p.id, p)));
+  extra.gruppi.forEach((g) => g.voci.forEach((v) => items.set(v.id, v)));
+
+  // Evita problemi se un testo contiene caratteri speciali come < o &
+  const esc = (s) => String(s).replace(/[&<>"']/g, (ch) =>
+    ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[ch]);
+  const icon = (name, extraClass = "") =>
+    `<svg class="icon ${extraClass}" aria-hidden="true"><use href="#i-${name}"/></svg>`;
+  const photo = (id, w, h = w) =>
+    `https://images.unsplash.com/photo-${id}?w=${w}&h=${h}&fit=crop&auto=format&q=70`;
+
+  /* ---------- 2. Creare le pagine ----------
+     Ogni pagina è un oggetto { kind, title, render }.
+     Prima le metto tutte in fila, poi numero quelle interne, e solo alla fine
+     creo l'HTML: così l'indice conosce già il numero di pagina di ogni sezione. */
+  const pages = [];
+  const sections = []; // voci dell'indice: { title, pageIndex }
+
+  pages.push({ kind: "cover", title: "Copertina", render: renderCover });
+  pages.push({ kind: "inner", title: "Benvenuti", render: renderIntro });
+  pages.push({ kind: "inner", title: "Indice", render: renderIndex });
+
+  categorie.forEach((cat) => {
+    // Massimo 3 pizze per pagina, divise in parti uguali (4 pizze = 2 + 2, non 3 + 1)
+    const nPages = Math.ceil(cat.pizze.length / 3);
+    const perPage = Math.ceil(cat.pizze.length / nPages);
+    for (let i = 0; i < nPages; i++) {
+      const slice = cat.pizze.slice(i * perPage, (i + 1) * perPage);
+      if (i === 0) sections.push({ title: cat.titolo, pageIndex: pages.length });
+      pages.push({
+        kind: "inner",
+        title: cat.titolo,
+        render: (p) => renderDishes(p, cat, slice, i === 0),
+      });
+    }
+  });
+
+  sections.push({ title: extra.titolo, pageIndex: pages.length });
+  pages.push({ kind: "inner", title: extra.titolo, render: renderExtra });
+  sections.push({ title: "Dove siamo e orari", pageIndex: pages.length });
+  pages.push({ kind: "inner", title: "Dove siamo e orari", render: renderInfo });
+  pages.push({ kind: "back", title: "Retro", render: renderBack });
+
+  let counter = 0;
+  pages.forEach((p) => { if (p.kind === "inner") p.num = ++counter; });
+  const innerCount = counter;
+  const indexPage = 2;
+  pages.forEach((p) => { p.html = p.render(p); });
+
+  function folio(p) {
+    return `<span class="folio" aria-hidden="true">${p.num}</span>`;
+  }
+
+  function renderCover() {
+    const [first, ...rest] = info.nome.split(" ");
+    return `<div class="page cover">
+      ${icon("forno", "cover-mark")}
+      <h2 class="cover-name">${esc(first)} <em>${esc(rest.join(" "))}</em></h2>
+      <p class="cover-sub">${esc(info.sottotitolo)} · ${esc(info.citta)}</p>
+      <hr class="cover-rule">
+      <p class="cover-menu">Il menu</p>
+      <p class="cover-hint">Tocca per aprire</p>
+    </div>`;
+  }
+
+  function renderIntro(p) {
+    return `<div class="page intro">
+      <figure class="intro-photo">
+        <img src="${photo(info.fotoBenvenuto, 720, 540)}" alt="Un pizzaiolo prepara le pizze sul banco" width="720" height="540" decoding="async">
+      </figure>
+      <h2 class="intro-title">Benvenuti.</h2>
+      <p>Il nostro impasto riposa 48 ore e usa farine macinate a pietra. Lo cuociamo nel forno a legna a 450 °C, per un cornicione alto e leggero.</p>
+      <p>Pomodoro, latticini e verdure arrivano ogni mattina da piccoli produttori del Sud.</p>
+      <p class="sign">Marta e Davide, i pizzaioli</p>
+      ${folio(p)}
+    </div>`;
+  }
+
+  function renderIndex(p) {
+    const rows = sections.map((s) => `
+      <li><button type="button" data-goto="${s.pageIndex}">
+        <span class="toc-name">${esc(s.title)}</span>
+        <span class="toc-num"><span class="sr-only">pagina </span>${pages[s.pageIndex].num}</span>
+      </button></li>`).join("");
+    const legend = Object.entries(allergeni).map(([key, label]) =>
+      `<li class="is-${key}">${icon(key)}${esc(label)}</li>`).join("");
+    return `<div class="page">
+      <p class="eyebrow">Sommario</p>
+      <h2 class="page-title">Indice</h2>
+      <ul class="toc">${rows}</ul>
+      <div class="legend">
+        <h3>Legenda</h3>
+        <ul class="tags-legend">${legend}</ul>
+        <p class="tip">Premi + per aggiungere al tuo ordine, poi invialo su WhatsApp.</p>
+      </div>
+      ${folio(p)}
+    </div>`;
+  }
+
+  function tags(item) {
+    const list = [...(item.etichette || []), ...(item.allergeni || [])];
+    if (!list.length) return "";
+    return `<ul class="tags" aria-label="Allergeni e caratteristiche">${list.map((k) =>
+      `<li class="is-${k}" title="${esc(allergeni[k])}">${icon(k)}<span class="sr-only">${esc(allergeni[k])}</span></li>`
+    ).join("")}</ul>`;
+  }
+
+  function modButton(pizza) {
+    return `<button type="button" class="mod-btn" data-custom="${pizza.id}" aria-haspopup="dialog" aria-label="Modifica ${esc(pizza.nome)}: togli o aggiungi ingredienti">Modifica</button>`;
+  }
+
+  function addButton(item) {
+    return `<span class="qty" data-qty="${item.id}"></span>
+      <button type="button" class="add-btn" data-add="${item.id}" aria-label="Aggiungi ${esc(item.nome)} all'ordine">${icon("piu")}</button>`;
+  }
+
+  function renderDishes(p, cat, slice, isFirst) {
+    const head = isFirst
+      ? `<p class="eyebrow">Pizze</p>
+         <h2 class="page-title">${esc(cat.titolo)}</h2>
+         <p class="page-sub">${esc(cat.sottotitolo)}</p>`
+      : `<p class="eyebrow">Pizze · continua</p>
+         <h2 class="page-title continued">${esc(cat.titolo)}</h2>`;
+    const dishes = slice.map((d) => `
+      <article class="dish">
+        <div class="dish-photo">
+          <img src="${photo(d.foto, 360)}" alt="Pizza ${esc(d.nome)}" width="360" height="360" loading="lazy" decoding="async">
+        </div>
+        <div class="dish-body">
+          <div class="dish-head">
+            <h3 class="dish-name">${esc(d.nome)}</h3>
+            <span class="leader" aria-hidden="true"></span>
+            <span class="price">${euro.format(d.prezzo)}</span>
+          </div>
+          <p class="dish-desc">${esc(d.descrizione)}</p>
+          <div class="dish-foot">${tags(d)}${modButton(d)}${addButton(d)}</div>
+        </div>
+      </article>`).join("");
+    return `<div class="page">${head}<div class="dishes">${dishes}</div>${folio(p)}</div>`;
+  }
+
+  function renderExtra(p) {
+    const groups = extra.gruppi.map((g) => `
+      <section class="extra-group">
+        <h3>${esc(g.titolo)}</h3>
+        <ul class="extra-list">${g.voci.map((v) => `
+          <li class="extra-item">
+            <div>
+              <div class="dish-head"><h4 class="dish-name">${esc(v.nome)}</h4></div>
+              <div class="dish-desc">${esc(v.descrizione)} ${tags(v)}</div>
+            </div>
+            <div class="dish-foot">
+              <span class="price">${euro.format(v.prezzo)}</span>
+              ${addButton(v)}
+            </div>
+          </li>`).join("")}
+        </ul>
+      </section>`).join("");
+    return `<div class="page">
+      <p class="eyebrow">Bevande e dolci</p>
+      <h2 class="page-title">${esc(extra.titolo)}</h2>
+      ${groups}
+      ${folio(p)}
+    </div>`;
+  }
+
+  function renderInfo(p) {
+    const hours = info.orari.map(([d, h]) => `<dt>${esc(d)}</dt><dd>${esc(h)}</dd>`).join("");
+    return `<div class="page">
+      <p class="eyebrow">Informazioni</p>
+      <h2 class="page-title">Ci trovi qui</h2>
+      <div class="info-block"><h3>Indirizzo</h3><p>${esc(info.indirizzo)}</p></div>
+      <div class="info-block"><h3>Orari</h3><dl class="hours">${hours}</dl></div>
+      <div class="info-block"><h3>Telefono</h3><p>${esc(info.telefono)}</p></div>
+      <button type="button" class="info-cta" data-open-order>${icon("chat")} Ordina su WhatsApp</button>
+      <p class="info-note">Asporto e ritiro al banco. Per tavoli da più di 8 persone chiamaci.</p>
+      ${folio(p)}
+    </div>`;
+  }
+
+  function renderBack() {
+    return `<div class="page back-cover">
+      ${icon("forno", "cover-mark")}
+      <h2 class="cover-name">Grazie, e buon appetito.</h2>
+      <hr class="cover-rule">
+      <p>${esc(info.nome)} · ${esc(info.indirizzo)}</p>
+      <p class="demo">Progetto dimostrativo: la pizzeria è inventata. Foto da Unsplash.</p>
+    </div>`;
+  }
+
+  /* ---------- 3. Il libro ----------
+     Computer ("double"): ogni foglio ha una pagina davanti e una dietro,
+       quindi le pagine vanno a coppie: [copertina, p1], [p2, p3], ...
+     Telefono ("single"): ogni foglio ha una sola pagina, il retro è bianco.
+     state = quanti fogli sono già stati girati. */
+  let mode = "";
+  let leaves = [];
+  let state = 0;
+  let flipToken = 0; // serve a ignorare le pulizie di un'animazione vecchia
+
+  function faceHTML(page, side) {
+    if (!page) return `<div class="face ${side} blank" aria-hidden="true"></div>`;
+    const isCover = page.kind !== "inner";
+    return `<section class="face ${side}${isCover ? " is-cover" : ""}" aria-label="${esc(page.title)}">${page.html}</section>`;
+  }
+
+  function build() {
+    mode = phoneLayout.matches ? "single" : "double";
+    book.className = `book ${mode}`;
+
+    const groups = [];
+    if (mode === "double") {
+      for (let i = 0; i < pages.length; i += 2) groups.push([pages[i], pages[i + 1]]);
+    } else {
+      pages.forEach((p) => groups.push([p, null]));
+    }
+
+    book.innerHTML = groups.map((g) =>
+      `<div class="leaf">${faceHTML(g[0], "front")}${faceHTML(g[1], "back")}</div>`).join("");
+    leaves = [...book.querySelectorAll(".leaf")];
+  }
+
+  // Ultimo stato possibile: sul computer si può chiudere il libro sul retro,
+  // sul telefono l'ultima pagina (il retro) resta visibile.
+  const maxState = () => (mode === "double" ? leaves.length : leaves.length - 1);
+
+  // Da numero di pagina (posizione in "pages") a stato del libro, e viceversa
+  const stateForPage = (i) => (mode === "double" ? Math.ceil(i / 2) : i);
+  const firstVisiblePage = () => (mode === "double" ? Math.max(0, state * 2 - 1) : state);
+
+  function restingZ(i) {
+    // Fogli girati: l'ultimo girato sta sopra. Fogli da girare: il primo sta sopra.
+    return i < state ? i + 1 : leaves.length - i;
+  }
+
+  function render({ animate = true, moving = [] } = {}) {
+    const motion = animate && !reducedMotion.matches;
+    if (!motion) book.classList.add("no-anim");
+
+    leaves.forEach((leaf, i) => {
+      const order = moving.indexOf(i);
+      if (motion && order >= 0) {
+        // Il foglio che gira deve stare sopra a tutti finché non ha finito
+        leaf.style.zIndex = 100 + order;
+        leaf.style.transitionDelay = `${order * STAGGER_MS}ms`;
+        leaf.classList.add("flipping");
+      } else {
+        leaf.style.zIndex = restingZ(i);
+      }
+      leaf.classList.toggle("turned", i < state);
+    });
+
+    book.classList.toggle("at-start", state === 0);
+    book.classList.toggle("at-end", mode === "double" && state === leaves.length);
+    updateVisibility();
+    updateControls();
+
+    const token = ++flipToken;
+    const total = motion ? FLIP_MS + Math.max(0, moving.length - 1) * STAGGER_MS : 0;
+    setTimeout(() => {
+      if (token !== flipToken) return;
+      leaves.forEach((leaf, i) => {
+        leaf.style.zIndex = restingZ(i);
+        leaf.style.transitionDelay = "";
+        leaf.classList.remove("flipping");
+      });
+      book.classList.remove("no-anim");
+    }, total + 30);
+  }
+
+  // Solo le pagine visibili si possono usare con tastiera e screen reader:
+  // "inert" rende il resto non cliccabile e non raggiungibile col tasto Tab.
+  function updateVisibility() {
+    const visible = new Set();
+    if (mode === "double") {
+      if (state > 0) visible.add(leaves[state - 1].querySelector(".back"));
+      if (state < leaves.length) visible.add(leaves[state].querySelector(".front"));
+    } else {
+      visible.add(leaves[state].querySelector(".front"));
+    }
+    book.querySelectorAll(".face").forEach((f) => { f.inert = !visible.has(f); });
+  }
+
+  function currentLabel() {
+    if (mode === "double") {
+      if (state === 0) return "Copertina";
+      if (state === leaves.length) return "Retro";
+      const left = pages[state * 2 - 1];
+      const right = pages[state * 2];
+      if (left.num && right && right.num) return `Pagine ${left.num}–${right.num} di ${innerCount}`;
+      return `Pagina ${left.num || right.num} di ${innerCount}`;
+    }
+    const p = pages[state];
+    return p.num ? `Pagina ${p.num} di ${innerCount}` : p.title;
+  }
+
+  function updateControls() {
+    $("#prev").disabled = state === 0;
+    $("#next").disabled = state === maxState();
+    const label = currentLabel();
+    $("#page-label").textContent = label;
+    $("#announce").textContent = label;
+  }
+
+  /* ---------- 4. Sfogliare ---------- */
+  function goTo(target) {
+    target = Math.max(0, Math.min(maxState(), target));
+    if (target === state) return;
+    const moving = [];
+    if (target > state) for (let i = state; i < target; i++) moving.push(i);   // avanti
+    else for (let i = state - 1; i >= target; i--) moving.push(i);            // indietro
+    state = target;
+    render({ moving });
+  }
+  const next = () => goTo(state + 1);
+  const prev = () => goTo(state - 1);
+  const goToPage = (pageIndex) => goTo(stateForPage(pageIndex));
+
+  $("#next").addEventListener("click", next);
+  $("#prev").addEventListener("click", prev);
+  $("#to-index").addEventListener("click", () => goToPage(indexPage));
+
+  // Un solo ascoltatore per tutto il libro ("event delegation"):
+  // guarda cosa è stato cliccato e decide cosa fare.
+  book.addEventListener("click", (e) => {
+    const add = e.target.closest("[data-add]");
+    if (add) return addToOrder(add.dataset.add, add);
+    const jump = e.target.closest("[data-goto]");
+    if (jump) return goToPage(Number(jump.dataset.goto));
+    const mod = e.target.closest("[data-custom]");
+    if (mod) return openCustom(mod.dataset.custom);
+    if (e.target.closest("[data-open-order]")) return openOrder();
+    if (e.target.closest("button, a, input, textarea")) return;
+
+    const face = e.target.closest(".face");
+    if (!face || face.classList.contains("blank")) return;
+    if (mode === "double") {
+      face.classList.contains("front") ? next() : prev();
+    } else {
+      // Telefono: tocco sul terzo sinistro = indietro, altrove = avanti
+      const r = face.getBoundingClientRect();
+      (e.clientX - r.left < r.width / 3) ? prev() : next();
+    }
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (document.querySelector("dialog[open]") || e.target.closest("textarea, input")) return;
+    if (e.key === "ArrowRight" || e.key === "PageDown") { e.preventDefault(); next(); }
+    else if (e.key === "ArrowLeft" || e.key === "PageUp") { e.preventDefault(); prev(); }
+    else if (e.key === "Home") { e.preventDefault(); goTo(0); }
+    else if (e.key === "End") { e.preventDefault(); goTo(maxState()); }
+  });
+
+  // Swipe col dito: trascinamento orizzontale di almeno 45px
+  let touchStart = null;
+  book.addEventListener("touchstart", (e) => {
+    const t = e.changedTouches[0];
+    touchStart = { x: t.clientX, y: t.clientY };
+  }, { passive: true });
+  book.addEventListener("touchend", (e) => {
+    if (!touchStart) return;
+    const t = e.changedTouches[0];
+    const dx = t.clientX - touchStart.x;
+    const dy = t.clientY - touchStart.y;
+    touchStart = null;
+    if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.3) {
+      dx < 0 ? next() : prev();
+      // Evita che lo stesso tocco venga letto anche come "clic" sulla pagina
+      book.addEventListener("click", (ev) => ev.stopPropagation(), { capture: true, once: true });
+    }
+  }, { passive: true });
+
+  // Se la finestra passa da computer a telefono (o il contrario) ricostruisco il libro
+  // restando sulla stessa pagina.
+  phoneLayout.addEventListener("change", () => {
+    const page = firstVisiblePage();
+    build();
+    state = Math.min(stateForPage(page), maxState());
+    render({ animate: false });
+    applyOrderToPages();
+    fitPages();
+  });
+
+  /* "Rete di sicurezza" per il testo:
+     se su uno schermo particolare il contenuto di una pagina esce dal bordo,
+     riduco il carattere di quella sola pagina, mezzo pixel alla volta, finché ci sta.
+     Tutte le misure dentro la pagina sono in "em", quindi si riduce tutto in proporzione. */
+  function fitPages() {
+    book.querySelectorAll(".page").forEach((page) => {
+      page.style.fontSize = ""; // riparto dalla misura del CSS
+      let size = parseFloat(getComputedStyle(page).fontSize);
+      while (page.scrollHeight > page.clientHeight + 1 && size > 8) {
+        size -= 0.5;
+        page.style.fontSize = `${size}px`;
+      }
+    });
+  }
+
+  // Ricontrollo quando cambia la misura del libro (rotazione del telefono, finestra ridimensionata)
+  let fitFrame = 0;
+  new ResizeObserver(() => {
+    cancelAnimationFrame(fitFrame);
+    fitFrame = requestAnimationFrame(fitPages);
+  }).observe(book);
+  // ...e quando arrivano i caratteri da Google Fonts, che hanno misure diverse da quelli di riserva
+  document.fonts?.ready.then(fitPages);
+
+  /* ---------- 5. L'ordine ----------
+     Ogni riga del carrello è { id, mods, qty }.
+     mods dice cosa è cambiato, per esempio { funghi: "senza", olive: "doppio", rucola: "aggiunto" }.
+     Due pizze uguali con modifiche diverse sono righe diverse: la "chiave" della riga
+     unisce id e modifiche, es. "capricciosa|funghi:senza,olive:doppio". */
+  const STORAGE_KEY = "forno-lieve-ordine-v2";
+  const ING = MENU.ingredienti;
+  const order = new Map(); // chiave -> { id, mods, qty }
+
+  const lineKey = (id, mods) =>
+    id + "|" + Object.keys(mods).sort().map((k) => `${k}:${mods[k]}`).join(",");
+  const lowerFirst = (s) => s.charAt(0).toLowerCase() + s.slice(1);
+  const upperFirst = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+  const priceTag = (n) => (n ? `+${euro.format(n)}` : "gratis");
+
+  // Togliere non abbassa il prezzo; doppio e aggiunte costano il loro "extra"
+  function unitPrice(id, mods) {
+    let price = items.get(id).prezzo;
+    for (const [k, v] of Object.entries(mods)) if (v !== "senza") price += ING[k].extra;
+    return price;
+  }
+
+  // Testo leggibile: "senza funghi, olive in più, con rucola"
+  function describeMods(mods) {
+    const rank = { senza: 0, doppio: 1, aggiunto: 2 };
+    return Object.entries(mods)
+      .sort((a, b) => rank[a[1]] - rank[b[1]])
+      .map(([k, v]) => {
+        const name = lowerFirst(ING[k].nome);
+        if (v === "senza") return `senza ${name}`;
+        if (v === "doppio") return `${name} in più`;
+        return `con ${name}`;
+      })
+      .join(", ");
+  }
+
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+    saved.forEach(({ id, mods = {}, qty }) => {
+      const valid = items.has(id) && qty > 0 && Object.keys(mods).every((k) => ING[k]);
+      if (valid) order.set(lineKey(id, mods), { id, mods, qty });
+    });
+  } catch { /* se il salvataggio è rovinato si riparte da zero */ }
+
+  const dialog = $("#order");
+  const list = $("#order-list");
+  const notes = $("#order-notes");
+  const sendLink = $("#order-send");
+  const fab = $("#open-order");
+
+  function save() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify([...order.values()])); } catch { /* navigazione privata */ }
+  }
+
+  function changeQty(key, delta) {
+    const line = order.get(key);
+    if (!line) return;
+    line.qty += delta;
+    if (line.qty <= 0) order.delete(key);
+    save();
+    refreshOrder();
+  }
+
+  function addLine(id, mods) {
+    const key = lineKey(id, mods);
+    const line = order.get(key);
+    if (line) line.qty += 1;
+    else order.set(key, { id, mods, qty: 1 });
+    save();
+    refreshOrder();
+    return order.get(key);
+  }
+
+  let toastTimer;
+  function addToOrder(id, button, mods = {}) {
+    const line = addLine(id, mods);
+    const detail = describeMods(mods);
+    const label = items.get(id).nome + (detail ? ` (${detail})` : "");
+    const toast = $("#toast");
+    toast.textContent = `Aggiunto all'ordine: ${label}`;
+    toast.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toast.classList.remove("show"), 1800);
+    $("#announce").textContent = `Aggiunto all'ordine: ${label}. Quantità: ${line.qty}.`;
+    fab.classList.remove("bump");
+    void fab.offsetWidth; // fa ripartire l'animazione
+    fab.classList.add("bump");
+    button?.focus();
+  }
+
+  const lines = () => [...order.entries()];
+  const totalCount = () => lines().reduce((sum, [, l]) => sum + l.qty, 0);
+  const totalPrice = () => lines().reduce((sum, [, l]) => sum + unitPrice(l.id, l.mods) * l.qty, 0);
+  const countForItem = (id) => lines().reduce((sum, [, l]) => sum + (l.id === id ? l.qty : 0), 0);
+
+  function applyOrderToPages() {
+    book.querySelectorAll("[data-qty]").forEach((el) => {
+      const q = countForItem(el.dataset.qty);
+      el.textContent = q ? `×${q}` : "";
+    });
+    book.querySelectorAll("[data-add]").forEach((btn) => {
+      btn.classList.toggle("has-items", countForItem(btn.dataset.add) > 0);
+    });
+  }
+
+  function whatsappMessage() {
+    const out = [`Ciao ${info.nome}! Vorrei ordinare:`];
+    order.forEach(({ id, mods, qty }) => {
+      const detail = describeMods(mods);
+      out.push(`• ${qty}× ${items.get(id).nome}${detail ? `: ${detail}` : ""} (${euro.format(unitPrice(id, mods) * qty)})`);
+    });
+    out.push(`Totale: ${euro.format(totalPrice())}`);
+    const n = notes.value.trim();
+    if (n) out.push(`Note: ${n}`);
+    return out.join("\n");
+  }
+
+  function refreshOrder() {
+    const count = totalCount();
+    const empty = count === 0;
+
+    // Pulsante fisso
+    const badge = $("#badge");
+    badge.hidden = empty;
+    badge.textContent = count;
+    fab.setAttribute("aria-label", empty ? "Ordina su WhatsApp" : `Il tuo ordine: ${count} ${count === 1 ? "articolo" : "articoli"}`);
+
+    // Pannello
+    dialog.classList.toggle("is-empty", empty);
+    $("#order-empty").hidden = !empty;
+    list.innerHTML = lines().map(([key, { id, mods, qty }]) => {
+      const it = items.get(id);
+      const detail = describeMods(mods);
+      const unit = unitPrice(id, mods);
+      return `<li>
+        <span class="order-item-name">${esc(it.nome)}
+          ${detail ? `<span class="order-item-mods">${esc(upperFirst(detail))}</span>` : ""}
+          <span class="order-item-price">${euro.format(unit)} cad.</span>
+        </span>
+        <span class="stepper">
+          <button type="button" data-step="-1" data-key="${esc(key)}" aria-label="Togli una ${esc(it.nome)}">${icon("meno")}</button>
+          <output aria-live="polite">${qty}</output>
+          <button type="button" data-step="1" data-key="${esc(key)}" aria-label="Aggiungi una ${esc(it.nome)}">${icon("piu")}</button>
+        </span>
+        <span class="order-line-total">${euro.format(unit * qty)}</span>
+      </li>`;
+    }).join("");
+    $("#order-total").textContent = euro.format(totalPrice());
+
+    // Link WhatsApp: wa.me/NUMERO?text=MESSAGGIO (il testo va "codificato" per stare in un link)
+    const text = empty ? `Ciao ${info.nome}! Vorrei qualche informazione.` : whatsappMessage();
+    sendLink.href = `https://wa.me/${info.whatsapp}?text=${encodeURIComponent(text)}`;
+    $("#order-send-text").textContent = empty ? "Scrivici su WhatsApp" : `Invia ordine · ${euro.format(totalPrice())}`;
+
+    applyOrderToPages();
+  }
+
+  list.addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-step]");
+    if (!btn) return;
+    const { key, step } = btn.dataset;
+    changeQty(key, Number(step));
+    // Dopo il ridisegno rimetto il focus sullo stesso pulsante (se la riga esiste ancora)
+    const again = list.querySelector(`[data-key="${CSS.escape(key)}"][data-step="${step}"]`);
+    (again || $("#order-close")).focus();
+  });
+  notes.addEventListener("input", refreshOrder);
+
+  function openOrder() {
+    // Il primo elemento attivo è il pulsante principale (WhatsApp)
+    sendLink.autofocus = true;
+    dialog.showModal();
+  }
+  fab.addEventListener("click", openOrder);
+
+  /* --- Pannello "Personalizza" --- */
+  const custom = $("#custom");
+  const customIngs = $("#custom-ings");
+  const customExtras = $("#custom-extras");
+  let customId = null;
+
+  function openCustom(id) {
+    customId = id;
+    const pizza = items.get(id);
+    $("#custom-title").textContent = pizza.nome;
+
+    // Ingredienti della pizza: Senza · Normale · Doppio (radio button veri: si usano anche con le frecce)
+    customIngs.innerHTML = pizza.ingredienti.map((k) => {
+      const ing = ING[k];
+      const hint = ing.fisso ? `Non si può togliere · doppio ${priceTag(ing.extra)}` : `Doppio ${priceTag(ing.extra)}`;
+      const options = ["senza", "normale", "doppio"].map((v) => `
+        <label><input type="radio" name="ing-${k}" value="${v}" data-ing="${k}"
+          ${v === "normale" ? "checked" : ""} ${v === "senza" && ing.fisso ? "disabled" : ""}><span>${upperFirst(v)}</span></label>`).join("");
+      return `<div class="ing-row" role="radiogroup" aria-labelledby="ing-${k}">
+        <span><span class="ing-name" id="ing-${k}">${esc(ing.nome)}</span><span class="ing-hint">${hint}</span></span>
+        <span class="seg">${options}</span>
+      </div>`;
+    }).join("");
+
+    // Tutti gli altri ingredienti si possono aggiungere
+    customExtras.innerHTML = Object.keys(ING)
+      .filter((k) => !pizza.ingredienti.includes(k))
+      .map((k) => `<label class="chip"><input type="checkbox" data-extra="${k}"><span>${esc(ING[k].nome)} <small>${priceTag(ING[k].extra)}</small></span></label>`)
+      .join("");
+
+    updateCustom();
+    customIngs.querySelector("input:checked").autofocus = true;
+    custom.querySelector(".custom-scroll").scrollTop = 0;
+    custom.showModal();
+  }
+
+  function readMods() {
+    const mods = {};
+    customIngs.querySelectorAll("input:checked").forEach((r) => {
+      if (r.value !== "normale") mods[r.dataset.ing] = r.value;
+    });
+    customExtras.querySelectorAll("input:checked").forEach((c) => { mods[c.dataset.extra] = "aggiunto"; });
+    return mods;
+  }
+
+  function updateCustom() {
+    const mods = readMods();
+    const detail = describeMods(mods);
+    $("#custom-summary").textContent = detail ? upperFirst(detail) : "Nessuna modifica";
+    $("#custom-add").textContent = `Aggiungi all'ordine · ${euro.format(unitPrice(customId, mods))}`;
+  }
+  custom.addEventListener("change", updateCustom);
+
+  $("#custom-add").addEventListener("click", () => {
+    const mods = readMods();
+    custom.close(); // il browser rimette il focus sul pulsante "Modifica"
+    addToOrder(customId, null, mods);
+  });
+
+  // Chiudere cliccando fuori dove "closedby" non esiste ancora (es. Safari)
+  if (!("closedBy" in HTMLDialogElement.prototype)) {
+    document.querySelectorAll('dialog[closedby="any"]').forEach((dlg) => {
+      const outside = (e) => {
+        const r = dlg.getBoundingClientRect();
+        return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+      };
+      let pressedOutside = false;
+      dlg.addEventListener("pointerdown", (e) => { pressedOutside = outside(e); });
+      dlg.addEventListener("pointerup", (e) => { if (pressedOutside && outside(e)) dlg.close(); });
+    });
+  }
+
+  /* ---------- 6. Avvio ---------- */
+  build();
+  render({ animate: false });
+  fitPages();
+  refreshOrder();
+})();
+
+  </script>
+</body>
+</html>

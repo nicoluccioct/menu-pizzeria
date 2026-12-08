@@ -1,0 +1,4 @@
+# File che Git deve ignorare
+.DS_Store
+# Impostazioni locali di Claude (anteprima)
+.claude/
