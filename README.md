@@ -4,7 +4,10 @@ Menu digitale per una pizzeria (inventata) che si sfoglia come un libro vero.
 Progetto portfolio: HTML, CSS e JavaScript puri, **nessuna libreria e nessuna installazione**.
 
 ## Come provarlo
-Dalla cartella `~/Progetti/Siti/menu libro per device` (nel Terminale: `cd ~/Progetti/Siti/"menu libro per device"`):
+**Online:** https://nicoluccioct.github.io/menu-pizzeria/ (pubblicato con GitHub Pages: ogni `git push` aggiorna il sito in 1-2 minuti).
+Il QR code che porta qui è in `volantino/qr-menu.png` (cartella tenuta solo sul Mac, non su GitHub).
+
+**Sul tuo computer:** Dalla cartella `~/Progetti/Siti/menu libro per device` (nel Terminale: `cd ~/Progetti/Siti/"menu libro per device"`):
 
 ```bash
 python3 -m http.server 8766

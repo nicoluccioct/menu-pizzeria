@@ -2,3 +2,5 @@
 .DS_Store
 # Impostazioni locali di Claude (anteprima)
 .claude/
+# Volantino e QR: restano solo sul Mac
+volantino/
